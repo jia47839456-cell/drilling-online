@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>钻探管理系统 - 在线版</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans SC",sans-serif;background:#f0f2f5;color:#333;min-height:100vh}
+.app-header{background:linear-gradient(135deg,#1a3a5c,#2a5f8f);color:#fff;padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
+.app-header input#projectName{background:transparent;border:none;border-bottom:2px solid rgba(255,255,255,.5);color:#fff;font-size:22px;font-weight:700;padding:6px 10px;outline:none;width:100%;max-width:500px;text-align:center;letter-spacing:1px;cursor:text}
+.app-header input#projectName:focus{border-bottom-color:#fff;border-bottom-width:3px}
+.app-header input#projectName::placeholder{color:rgba(255,255,255,.5)}
+#headerDate{font-size:13px;opacity:.7;text-align:center;width:100%}
+.nav-tabs{display:flex;background:#fff;border-bottom:2px solid #e8edf2;padding:0 16px;overflow-x:auto}
+.nav-tabs a{padding:10px 18px;font-size:14px;font-weight:500;color:#6b7280;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s}
+.nav-tabs a.active{color:#2a5f8f;border-bottom-color:#2a5f8f}
+.container{max-width:1100px;margin:0 auto;padding:16px 12px}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:16px 18px;margin-bottom:16px}
+.card-title{font-size:15px;font-weight:600;color:#1a3a5c;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid #e8edf2;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card-title .badge{background:#2a5f8f;color:#fff;font-size:11px;border-radius:10px;padding:1px 8px}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border:none;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;text-decoration:none}
+.btn:active{transform:scale(.97)}
+.btn-pri{background:#2a5f8f;color:#fff}
+.btn-pri:hover{background:#1e4a73}
+.btn-suc{background:#16a34a;color:#fff}
+.btn-suc:hover{background:#15803d}
+.btn-warn{background:#d97706;color:#fff}
+.btn-warn:hover{background:#b45309}
+.btn-dan{background:#dc2626;color:#fff}
+.btn-dan:hover{background:#b91c1c}
+.btn-sec{background:#6b7280;color:#fff}
+.btn-sec:hover{background:#4b5563}
+.btn-out{background:transparent;color:#2a5f8f;border:1.5px solid #2a5f8f}
+.btn-out:hover{background:#eaf1f9}
+.btn-sm{padding:4px 10px;font-size:12px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.table-wrap{overflow-x:auto;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #eef1f5;white-space:nowrap}
+th{background:#f7f9fb;color:#4a5568;font-weight:600;font-size:12px;position:sticky;top:0}
+tr:hover td{background:#f8fafc}
+.text-right{text-align:right}
+.st-badge{display:inline-block;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:600}
+.st-badge.act{background:#dcfce7;color:#166534}
+.st-badge.done{background:#dbeafe;color:#1e40af}
+.st-badge.drill{background:#fef3c7;color:#92400e}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.form-g{display:flex;flex-direction:column;gap:3px}
+.form-g label{font-size:12px;font-weight:500;color:#4a5568}
+.form-g input,.form-g select{padding:7px 10px;border:1.5px solid #d1d9e6;border-radius:6px;font-size:13px;outline:none}
+.form-g input:focus,.form-g select:focus{border-color:#2a5f8f;box-shadow:0 0 0 3px rgba(42,95,143,.12)}
+.form-act{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat-item{background:#f7f9fb;border-radius:8px;padding:12px 14px}
+.stat-item .num{font-size:22px;font-weight:700;color:#1a3a5c}
+.stat-item .label{font-size:11px;color:#6b7280;margin-top:2px}
+.view-sec{display:none}
+.view-sec.act{display:block}
+.empty-s{text-align:center;padding:40px 16px;color:#9ca3af}
+.empty-s .icon{font-size:40px;margin-bottom:8px}
+.empty-s p{font-size:14px}
+.modal-over{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);align-items:center;justify-content:center;z-index:100}
+.modal-over.show{display:flex}
+.modal-box{background:#fff;border-radius:12px;padding:24px 28px;width:92%;max-width:460px;max-height:90vh;overflow-y:auto}
+.modal-box h3{font-size:17px;color:#1a3a5c;margin-bottom:16px}
+.bread{display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:12px;color:#6b7280;flex-wrap:wrap}
+.bread a{color:#2a5f8f;cursor:pointer}
+.bread .sp{color:#b0b8c4}
+.sub-table th{background:#eef3f8}
+.cum{font-weight:600;color:#1a3a5c}
+.prog-wrap{width:100%;min-width:80px;background:#e8edf2;border-radius:8px;height:16px;overflow:hidden;position:relative}
+.prog-bar{height:100%;border-radius:8px;background:linear-gradient(90deg,#2a5f8f,#4a9fe5);transition:width .4s}
+.prog-bar.warn{background:linear-gradient(90deg,#d97706,#f59e0b)}
+.prog-bar.ok{background:linear-gradient(90deg,#16a34a,#22c55e)}
+.prog-lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#1a3a5c}
+.prog-lbl.lt{color:#fff}
+.rpt-date{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.rpt-date label{font-size:12px;color:#4a5568;font-weight:500}
+.rpt-date input[type=date]{padding:5px 10px;border:1.5px solid #d1d9e6;border-radius:6px;font-size:13px;outline:none}
+@media(max-width:700px){
+.app-header{padding:12px}
+.nav-tabs{padding:0 8px}
+.nav-tabs a{padding:8px 12px;font-size:13px}
+.container{padding:10px 6px}
+.card{padding:12px}
+.form-grid{grid-template-columns:1fr}
+.stats-row{grid-template-columns:repeat(2,1fr);gap:6px}
+.stat-item{padding:8px 10px}
+.stat-item .num{font-size:18px}
+th,td{padding:5px 6px;font-size:11px}
+.rpt-date{flex-direction:column;align-items:stretch}
+.rpt-date input[type=date]{width:100%}
+.prog-wrap{min-width:50px;height:14px}
+}
+</style>
+</head>
+<body>
+<header class="app-header">
+<input type="text" id="projectName" placeholder="点击输入项目名称..." maxlength="30" onchange="saveProj()" onblur="saveProj()">
+<span id="headerDate"></span>
+</header>
+<div class="nav-tabs">
+<a class="act" onclick="swTab('List')">📋 钻孔列表</a>
+<a onclick="swTab('Report')">📊 进度汇报</a>
+</div>
+<div class="container">
+<div class="card">
+<div class="card-title">📊 统计概览</div>
+<div class="stats-row">
+<div class="stat-item"><div class="num" id="stTotal">0</div><div class="label">总钻孔数</div></div>
+<div class="stat-item"><div class="num" id="stAct">0</div><div class="label">施工中</div></div>
+<div class="stat-item"><div class="num" id="stDone">0</div><div class="label">已竣工</div></div>
+<div class="stat-item"><div class="num" id="stLogSum">0</div><div class="label">累计测井深(米)</div></div>
+<div class="stat-item"><div class="num" id="stDepth">0</div><div class="label">累计总进尺(米)</div></div>
+</div>
+</div>
+<div class="view-sec act" id="vList">
+<div class="card">
+<div class="card-title">📋 钻孔列表 <span class="badge" id="holeCnt">0</span></div>
+<div class="toolbar">
+<button class="btn btn-pri" onclick="addHole()">+ 新建钻孔</button>
+<input type="text" id="searchIpt" placeholder="🔍 搜索..." style="padding:6px 10px;border:1.5px solid #d1d9e6;border-radius:6px;font-size:13px;width:140px;outline:none" oninput="debSearch()">
+</div>
+<div class="table-wrap">
+<table><thead><tr>
+<th>孔号</th><th>开孔日期</th><th>进尺</th><th class="text-right">设计(m)</th><th class="text-right">累计(m)</th><th class="text-right">测井(m)</th><th>负责人</th><th>状态</th><th>操作</th>
+</tr></thead><tbody id="listBody"></tbody></table>
+</div>
+<div class="empty-s" id="emptyList"><div class="icon">📋</div><p>暂无钻孔记录</p></div>
+</div>
+</div>
+<div class="view-sec" id="vDetail">
+<div class="card">
+<div class="bread"><a onclick="showList()">← 返回</a><span class="sp">/</span><span id="detHole" style="font-weight:600;color:#1a3a5c"></span></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:10px 0;margin-bottom:12px;border-bottom:1px solid #eef1f5">
+<div><span style="color:#6b7280;font-size:12px">开孔日期</span><br><strong id="detDate">-</strong></div>
+<div><span style="color:#6b7280;font-size:12px">设计孔深</span><br><strong id="detTarget">-</strong></div>
+<div><span style="color:#6b7280;font-size:12px">累计孔深</span><br><strong id="detCum" class="cum">0.00 m</strong></div>
+<div><span style="color:#6b7280;font-size:12px">测井孔深</span><br><strong id="detLog">-</strong></div>
+<div><span style="color:#6b7280;font-size:12px">状态</span><br><strong id="detStat">-</strong></div>
+<div style="grid-column:1/-1"><span style="color:#6b7280;font-size:12px">负责人</span><br><strong id="detMark">无</strong></div>
+</div>
+<div class="toolbar">
+<button class="btn btn-suc btn-sm" onclick="addDaily()">+ 添加日进尺</button>
+<button class="btn btn-warn btn-sm" onclick="setLog()">📏 测井孔深</button>
+<button class="btn btn-dan btn-sm" onclick="delCurHole()">🗑️ 删除</button>
+</div>
+<div class="table-wrap">
+<table class="sub-table"><thead><tr>
+<th>#</th><th>日期</th><th class="text-right">日进尺(m)</th><th class="text-right">累计(m)</th><th>备注</th><th>操作</th>
+</tr></thead><tbody id="dailyBody"></tbody></table>
+</div>
+<div class="empty-s" id="emptyDaily"><div class="icon">📋</div><p>暂无日进尺记录</p></div>
+</div>
+</div>
+<div class="view-sec" id="vReport">
+<div class="card">
+<div class="card-title">📊 进度汇报</div>
+<div class="rpt-date">
+<label>起始</label><input type="date" id="rptStart" onchange="renderRpt()">
+<label>结束</label><input type="date" id="rptEnd" onchange="renderRpt()">
+<button class="btn btn-pri btn-sm" onclick="setRptMonth()">📅 本月</button>
+<button class="btn btn-pri btn-sm" onclick="setRptWeek()">📅 本周</button>
+</div>
+<div class="stats-row" style="margin-bottom:16px">
+<div class="stat-item"><div class="num" id="rpRig">0</div><div class="label">施工钻机</div></div>
+<div class="stat-item"><div class="num" id="rpPeriod">0.00</div><div class="label">本期进尺(m)</div></div>
+<div class="stat-item"><div class="num" id="rpCum">0.00</div><div class="label">累计总进尺(m)</div></div>
+<div class="stat-item"><div class="num" id="rpHole">0</div><div class="label">本期钻孔</div></div>
+</div>
+<div style="background:#f7f9fb;border-radius:8px;padding:12px 16px;margin-bottom:16px;border:1px solid #e8edf2">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+<span style="font-size:13px;font-weight:600;color:#1a3a5c">📋 汇报摘要</span>
+<button class="btn btn-sm btn-pri" onclick="copyRpt()" id="cpBtn">📋 复制</button>
+</div>
+<div id="rptSum" style="font-size:13px;color:#333;line-height:1.6;user-select:text">请选择日期范围</div>
+</div>
+<div class="table-wrap">
+<table><thead><tr>
+<th>孔号</th><th class="text-right">设计(m)</th><th class="text-right">当前(m)</th><th style="min-width:140px">完成率</th><th class="text-right">本期(m)</th><th>状态</th>
+</tr></thead><tbody id="rptBody"></tbody></table>
+</div>
+<div class="empty-s" id="emptyRpt"><div class="icon">📊</div><p>所选时段无记录</p></div>
+</div>
+</div>
+</div>
+<div class="modal-over" id="mHole"><div class="modal-box">
+<h3 id="mhTitle">新建钻孔</h3>
+<div class="form-grid">
+<div class="form-g"><label>孔号 *</label><input type="text" id="fHole" placeholder="ZK-001"></div>
+<div class="form-g"><label>开孔日期 *</label><input type="date" id="fDate"></div>
+<div class="form-g"><label>设计孔深(m)</label><input type="number" id="fTarget" step="0.01" min="0" placeholder="计划深度"></div>
+<div class="form-g"><label>测井孔深(m)</label><input type="number" id="fLog" step="0.01" min="0" placeholder="完工后填写"></div>
+<div class="form-g"><label>状态</label><select id="fStat"><option value="drilling">施工中</option><option value="completed">已竣工</option></select></div>
+<div class="form-g" style="grid-column:1/-1"><label>负责人</label><input type="text" id="fMark" placeholder="负责人姓名"></div>
+</div>
+<div class="form-act"><button class="btn btn-pri" onclick="saveHole()">💾 保存</button><button class="btn btn-sec" onclick="closeM('mHole')">取消</button></div>
+</div></div>
+<div class="modal-over" id="mDaily"><div class="modal-box">
+<h3 id="mdTitle">添加日进尺</h3>
+<div class="form-grid">
+<div class="form-g"><label>日期 *</label><input type="date" id="fDDate"></div>
+<div class="form-g"><label>日进尺(m) *</label><input type="number" id="fDFoot" step="0.01" min="0.01" placeholder="0.00"></div>
+<div class="form-g"><label>备注</label><input type="text" id="fDNote" placeholder="岩性、故障等"></div>
+</div>
+<div class="form-act"><button class="btn btn-pri" onclick="saveDaily()">💾 保存</button><button class="btn btn-sec" onclick="closeM('mDaily')">取消</button></div>
+</div></div>
+<div class="modal-over" id="mLog"><div class="modal-box">
+<h3>📏 测井孔深</h3>
+<p style="color:#6b7280;font-size:13px;margin-bottom:12px">钻孔 <strong id="logHole"></strong></p>
+<div class="form-g"><label>测井孔深(m) *</label><input type="number" id="fLogDepth" step="0.01" min="0"></div>
+<div class="form-act" style="margin-top:14px"><button class="btn btn-pri" onclick="saveLog()">💾 保存</button><button class="btn btn-sec" onclick="closeM('mLog')">取消</button></div>
+</div></div>
+<script>
+var K='drilling_data',holes=[],curId=null,sTimer=null,pTimer=null,ver=0;
+var e=document.getElementById.bind(document);
+var API=window.location.origin;
+
+function loadData(){return fetch(API+'/api/data').then(function(r){return r.json()}).then(function(j){ver=j.version;return j.data||[]}).catch(function(){return[]})}
+function saveData(h){return fetch(API+'/api/data',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:h})}).then(function(r){return r.json()}).then(function(j){if(j.ok)ver=j.version})}
+function getHole(id){return loadData().then(function(hs){return hs.find(function(h){return h.id===id})})}
+function genId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+
+function swTab(n){document.querySelectorAll('.nav-tabs a').forEach(function(a){a.classList.remove('act')});var ta=document.querySelector('.nav-tabs a[onclick*="'+n+'"]');if(ta)ta.classList.add('act');document.querySelectorAll('.view-sec').forEach(function(v){v.classList.remove('act')});e('v'+n).classList.add('act');if(n==='Report')renderRpt()}
+function showList(){swTab('List')}
+
+function updStats(){loadData().then(function(hs){var a=hs.filter(function(h){return h.status==='drilling'}).length,d=hs.filter(function(h){return h.status==='completed'}).length,t=hs.reduce(function(s,h){return s+calcCum(h)},0),l=hs.reduce(function(s,h){return s+(h.logDepth||0)},0);e('stTotal').textContent=hs.length;e('stAct').textContent=a;e('stDone').textContent=d;e('stLogSum').textContent=l>0?l.toFixed(2):'0';e('stDepth').textContent=t.toFixed(2)})}
+function calcCum(h){return(h.dailyRecords||[]).reduce(function(s,r){return s+(r.footage||0)},0)}
+
+function renderList(){loadData().then(function(hs){holes=hs;var q=(e('searchIpt').value||'').trim().toLowerCase(),f=q?hs.filter(function(h){return h.holeId.toLowerCase().includes(q)}):hs;e('holeCnt').textContent=hs.length;var tb=e('listBody'),em=e('emptyList');if(!f.length){tb.innerHTML='';em.style.display='block';document.querySelector('#vList .table-wrap').style.display='none';updStats();return}
+em.style.display='none';document.querySelector('#vList .table-wrap').style.display='';tb.innerHTML=f.map(function(h){var c=calcCum(h),dc=(h.dailyRecords||[]).length,sl=h.status==='completed'?'已竣工':'施工中',sc=h.status==='completed'?'done':'drill',ld=h.logDepth!=null?h.logDepth.toFixed(2):'-',td=h.targetDepth!=null?h.targetDepth.toFixed(2):'-',mk=h.remark||'';return'<tr><td><strong>'+esc(h.holeId)+'</strong></td><td>'+h.startDate+'</td><td>'+dc+'条</td><td class="text-right">'+td+'</td><td class="text-right cum">'+c.toFixed(2)+'</td><td class="text-right">'+ld+'</td><td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(mk)+'">'+(mk?esc(mk):'-')+'</td><td><span class="st-badge '+sc+'">'+sl+'</span></td><td><button class="btn btn-pri btn-sm" onclick="showDet(\''+h.id+'\')">明细</button> <button class="btn btn-warn btn-sm" onclick="editHole(\''+h.id+'\')">编辑</button> <button class="btn btn-dan btn-sm" onclick="delHole(\''+h.id+'\')">🗑️</button></td></tr>'}).join('');updStats()})}
+function debSearch(){if(sTimer)clearTimeout(sTimer);sTimer=setTimeout(renderList,250)}
+
+function showDet(id){curId=id;swTab('Detail');renderDet()}
+function renderDet(){getHole(curId).then(function(h){if(!h){showList();return}
+e('detHole').textContent='钻孔 '+h.holeId;e('detDate').textContent=h.startDate;e('detTarget').textContent=h.targetDepth!=null?h.targetDepth.toFixed(2)+' m':'未设置';e('detCum').textContent=calcCum(h).toFixed(2)+' m';e('detLog').textContent=h.logDepth!=null?h.logDepth.toFixed(2)+' m':'未设置';e('detStat').textContent=h.status==='completed'?'已竣工':'施工中';e('detMark').textContent=(h.remark||'').trim()?h.remark:'无'
+var rs=(h.dailyRecords||[]).sort(function(a,b){return a.date.localeCompare(b.date)}),tb=e('dailyBody'),em=e('emptyDaily');if(!rs.length){tb.innerHTML='';em.style.display='block';document.querySelector('#vDetail .sub-table').style.display='none';return}
+em.style.display='none';document.querySelector('#vDetail .sub-table').style.display='';var cum=0;tb.innerHTML=rs.map(function(r,i){cum+=r.footage;return'<tr><td>'+(i+1)+'</td><td>'+r.date+'</td><td class="text-right">'+r.footage.toFixed(2)+'</td><td class="text-right cum">'+cum.toFixed(2)+'</td><td>'+(r.note?esc(r.note):'-')+'</td><td><button class="btn btn-sm btn-sec" onclick="editDaily(\''+r.id+'\')">编辑</button> <button class="btn btn-sm btn-dan" onclick="delDaily(\''+r.id+'\')">🗑️</button></td></tr>'}).join('')})}
+
+function addHole(){edHoleId=null;e('mhTitle').textContent='新建钻孔';e('fHole').value='';e('fDate').value=toDate(new Date());e('fTarget').value='';e('fLog').value='';e('fStat').value='drilling';e('fMark').value='';openM('mHole');setTimeout(function(){e('fHole').focus()},100)}
+function editHole(id){getHole(id).then(function(h){if(!h)return;edHoleId=id;e('mhTitle').textContent='编辑 '+h.holeId;e('fHole').value=h.holeId;e('fDate').value=h.startDate;e('fTarget').value=h.targetDepth!=null?h.targetDepth:'';e('fLog').value=h.logDepth!=null?h.logDepth:'';e('fStat').value=h.status;e('fMark').value=h.remark||'';openM('mHole')})}
+var edHoleId=null;
+function saveHole(){var id=e('fHole').value.trim(),sd=e('fDate').value,td=e('fTarget').value,ld=e('fLog').value,st=e('fStat').value,mk=e('fMark').value.trim();if(!id){alert('请输入孔号');return}if(!sd){alert('请选择开孔日期');return}
+var tgt=td!==''?parseFloat(td):null;if(tgt!==null&&(isNaN(tgt)||tgt<=0)){alert('设计孔深无效');return}
+var log=ld!==''?parseFloat(ld):null;if(log!==null&&(isNaN(log)||log<0)){alert('测井孔深无效');return}
+loadData().then(function(hs){if(edHoleId){var idx=hs.findIndex(function(h){return h.id===edHoleId});if(idx===-1)return;if(hs.some(function(h,i){return i!==idx&&h.holeId===id})){alert('孔号已存在');return}
+hs[idx].holeId=id;hs[idx].startDate=sd;hs[idx].targetDepth=tgt;hs[idx].logDepth=log;hs[idx].status=st;hs[idx].remark=mk}else{if(hs.some(function(h){return h.holeId===id})){alert('孔号已存在');return}
+hs.push({id:genId(),holeId:id,startDate:sd,targetDepth:tgt,logDepth:log,status:st,remark:mk,dailyRecords:[]})}
+saveData(hs).then(function(){closeM('mHole');renderList();if(curId)renderDet()})})}
+function delHole(id){if(!confirm('确定删除？'))return;loadData().then(function(hs){hs=hs.filter(function(h){return h.id!==id});saveData(hs).then(function(){if(curId===id)showList();else renderList()})})}
+function delCurHole(){if(curId)delHole(curId)}
+
+function addDaily(){if(!curId)return;edDailyId=null;e('mdTitle').textContent='添加日进尺';e('fDDate').value=toDate(new Date());e('fDFoot').value='';e('fDNote').value='';openM('mDaily')}
+function editDaily(rid){getHole(curId).then(function(h){if(!h)return;var r=(h.dailyRecords||[]).find(function(x){return x.id===rid});if(!r)return;edDailyId=rid;e('mdTitle').textContent='编辑日进尺';e('fDDate').value=r.date;e('fDFoot').value=r.footage;e('fDNote').value=r.note||'';openM('mDaily')})}
+var edDailyId=null;
+function saveDaily(){if(!curId)return;var dt=e('fDDate').value,ft=e('fDFoot').value,nt=e('fDNote').value.trim();if(!dt){alert('请选择日期');return}var f=parseFloat(ft);if(isNaN(f)||f<=0){alert('日进尺须为正数');return}
+loadData().then(function(hs){var idx=hs.findIndex(function(h){return h.id===curId});if(idx===-1)return;if(!hs[idx].dailyRecords)hs[idx].dailyRecords=[];if(edDailyId){var ri=hs[idx].dailyRecords.findIndex(function(x){return x.id===edDailyId});if(ri!==-1){hs[idx].dailyRecords[ri].date=dt;hs[idx].dailyRecords[ri].footage=f;hs[idx].dailyRecords[ri].note=nt}}else{hs[idx].dailyRecords.push({id:genId(),date:dt,footage:f,note:nt})}
+saveData(hs).then(function(){closeM('mDaily');renderDet();renderList()})})}
+function delDaily(rid){if(!confirm('删除这条日进尺？'))return;loadData().then(function(hs){var idx=hs.findIndex(function(h){return h.id===curId});if(idx===-1)return;hs[idx].dailyRecords=(hs[idx].dailyRecords||[]).filter(function(x){return x.id!==rid});saveData(hs).then(function(){renderDet();renderList()})})}
+
+function setLog(){getHole(curId).then(function(h){if(!h)return;e('logHole').textContent=h.holeId;e('fLogDepth').value=h.logDepth!=null?h.logDepth:'';openM('mLog')})}
+function saveLog(){var r=e('fLogDepth').value;if(r===''){alert('请输入测井孔深');return}var d=parseFloat(r);if(isNaN(d)||d<0){alert('请输入有效正数');return}
+loadData().then(function(hs){var idx=hs.findIndex(function(h){return h.id===curId});if(idx===-1)return;hs[idx].logDepth=d;saveData(hs).then(function(){closeM('mLog');renderDet();renderList()})})}
+
+function setRptMonth(){var n=new Date(),s=new Date(n.getFullYear(),n.getMonth(),1),e2=new Date(n.getFullYear(),n.getMonth()+1,0);e('rptStart').value=toDate(s);e('rptEnd').value=toDate(e2);renderRpt()}
+function setRptWeek(){var n=new Date(),d=n.getDay(),diff=d===0?6:d-1,m=new Date(n);m.setDate(n.getDate()-diff);var s=new Date(m);s.setDate(m.getDate()+6);e('rptStart').value=toDate(m);e('rptEnd').value=toDate(s);renderRpt()}
+function toDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function renderRpt(){var sv=e('rptStart').value,ev=e('rptEnd').value;if(!sv||!ev)return;var s=new Date(sv),e2=new Date(ev);e2.setHours(23,59,59,999);var fs=sv.replace(/-/g,'.'),fe=ev.replace(/-/g,'.')
+loadData().then(function(hs){var act=hs.filter(function(h){return(h.dailyRecords||[]).some(function(r){var d=new Date(r.date);return d>=s&&d<=e2})})
+var tb=e('rptBody'),em=e('emptyRpt');if(!act.length){tb.innerHTML='';em.style.display='block';document.querySelector('#vReport .table-wrap').style.display='none';e('rpRig').textContent='0';e('rpPeriod').textContent='0.00';e('rpCum').textContent='0.00';e('rpHole').textContent='0';e('rptSum').textContent=fs+'-'+fe+'，该时段无施工记录';return}
+em.style.display='none';document.querySelector('#vReport .table-wrap').style.display='';var tp=0,tc=0,parts=[];tb.innerHTML=act.map(function(h){var cd=calcCum(h),tgt=h.targetDepth||0,pr=tgt>0?Math.min(cd/tgt*100,100):0;var pf=(h.dailyRecords||[]).filter(function(r){var d=new Date(r.date);return d>=s&&d<=e2}).reduce(function(su,r2){return su+(r2.footage||0)},0);tp+=pf;tc+=cd;if(pf>0)parts.push(h.holeId+'\uFF1A'+cd.toFixed(0)+'m/'+(tgt>0?tgt.toFixed(0)+'m':cd.toFixed(0)+'m'));var sl=h.status==='completed'?'已竣工':'施工中',sc=h.status==='completed'?'done':'drill',bc=pr>=100?'ok':pr>80?'warn':'',lc=pr>60?'lt':'',ts=tgt>0?tgt.toFixed(2):'-',ps=tgt>0?pr.toFixed(1)+'%':'-';return'<tr><td><strong>'+esc(h.holeId)+'</strong></td><td class="text-right">'+ts+'</td><td class="text-right cum">'+cd.toFixed(2)+'</td><td><div class="prog-wrap"><div class="prog-bar '+bc+'" style="width:'+Math.round(pr)+'%"></div><div class="prog-lbl '+lc+'">'+ps+'</div></div></td><td class="text-right">'+(pf>0?pf.toFixed(2):'-')+'</td><td><span class="st-badge '+sc+'">'+sl+'</span></td></tr>'}).join('');e('rpRig').textContent=act.length;e('rpPeriod').textContent=tp.toFixed(2);e('rpCum').textContent=tc.toFixed(2);e('rpHole').textContent=act.length
+var s2=fs+'-'+fe+'，有'+act.length+'个钻机在施工，'+(parts.length?parts.join('；')+'。':'')+'进尺'+tp.toFixed(1)+'m，累计进尺'+tc.toFixed(1)+'m。';e('rptSum').textContent=s2})}
+function copyRpt(){var t=e('rptSum').textContent;if(!t||t==='请选择日期范围'){alert('无摘要可复制');return}
+navigator.clipboard.writeText(t).then(function(){var b=e('cpBtn'),o=b.textContent;b.textContent='✅ 已复制';setTimeout(function(){b.textContent=o},2000)})['catch'](function(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);var b=e('cpBtn'),o=b.textContent;b.textContent='✅ 已复制';setTimeout(function(){b.textContent=o},2000)})}
+
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function openM(id){e(id).classList.add('show')}
+function closeM(id){e(id).classList.remove('show')}
+document.querySelectorAll('.modal-over').forEach(function(el){el.addEventListener('click',function(ev){if(ev.target===el)el.classList.remove('show')})})
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape')document.querySelectorAll('.modal-over.show').forEach(function(el){el.classList.remove('show')})})
+function saveProj(){localStorage.setItem('proj_name',e('projectName').value.trim())}
+function updDate(){var n=new Date(),y=n.getFullYear(),m=String(n.getMonth()+1).padStart(2,'0'),d=String(n.getDate()).padStart(2,'0'),wd=['\u661F\u671F\u65E5','\u661F\u671F\u4E00','\u661F\u671F\u4E8C','\u661F\u671F\u4E09','\u661F\u671F\u56DB','\u661F\u671F\u4E94','\u661F\u671F\u516D'][n.getDay()];e('headerDate').textContent=y+'\u5E74'+m+'\u6708'+d+'\u65E5 '+wd}
+
+function startPoll(){pTimer=setInterval(function(){fetch(API+'/api/ping').then(function(r){return r.json()}).then(function(j){if(j.version&&j.version!==ver){ver=j.version;var a=document.querySelector('.view-sec.act');if(!a)return;var id=a.id;if(id==='vList')renderList();else if(id==='vDetail'&&curId)renderDet();else if(id==='vReport')renderRpt()}})['catch'](function(){})},5000)}
+function stopPoll(){if(pTimer){clearInterval(pTimer);pTimer=null}}
+
+var sp=localStorage.getItem('proj_name');if(sp)e('projectName').value=sp;updDate();setRptMonth();renderList();startPoll()
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "drilling-online",
+  "version": "1.0.0",
+  "description": "钻探管理系统 - 在线共享版",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
